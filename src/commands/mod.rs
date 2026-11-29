@@ -1,5 +1,6 @@
 pub(crate) mod ai;
 mod birthday;
+mod card;
 mod economy;
 mod general;
 mod moderation;
@@ -15,6 +16,7 @@ pub fn all() -> Vec<poise::Command<crate::Data, anyhow::Error>> {
         general::about(),
         general::ping(),
         birthday::birthday(),
+        card::card(),
         ai::ai(),
         ai::ask(),
         ai::forget(),

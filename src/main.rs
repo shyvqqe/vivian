@@ -2,6 +2,7 @@
 
 mod ai;
 mod birthday;
+mod card;
 mod commands;
 mod config;
 mod music;

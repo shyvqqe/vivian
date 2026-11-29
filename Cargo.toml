@@ -12,10 +12,12 @@ chrono = { version = "0.4", features = ["clock", "serde"] }
 chrono-tz = "0.10"
 dashmap = "6"
 dotenvy = "0.15"
+fontdue = "0.9"
 futures-util = "0.3"
 gif = "0.13"
 html-escape = "0.2"
 hmac = "0.12"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
 lavalink-rs = { version = "0.15.0", features = ["serenity", "songbird"] }
 poise = "0.7.1"
 rand = "0.9"

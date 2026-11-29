@@ -867,6 +867,19 @@ impl Store {
             .unwrap_or((0, 0, coins)))
     }
 
+    pub async fn card_progress(&self, guild_id: u64, user_id: u64) -> Result<(i64, i64, i64, i64)> {
+        let progress = sqlx::query_as::<_, (i64, i64, i64)>(
+            "SELECT xp,voice_seconds,message_count FROM member_progress WHERE guild_id=? AND user_id=?",
+        )
+        .bind(guild_id.to_string())
+        .bind(user_id.to_string())
+        .fetch_optional(&self.pool)
+        .await?
+        .unwrap_or((0, 0, 0));
+        let coins = self.balance(guild_id, user_id).await?;
+        Ok((progress.0, progress.1, progress.2, coins))
+    }
+
     pub async fn xp_leaderboard(&self, guild_id: u64, offset: i64) -> Result<Vec<(String, i64)>> {
         Ok(sqlx::query_as("SELECT user_id,xp FROM member_progress WHERE guild_id=? ORDER BY xp DESC,user_id LIMIT 10 OFFSET ?")
             .bind(guild_id.to_string()).bind(offset.max(0)).fetch_all(&self.pool).await?)

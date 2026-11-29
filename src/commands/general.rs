@@ -5,7 +5,7 @@ pub async fn help(ctx: Context<'_>) -> anyhow::Result<()> {
     crate::ui::say(
         ctx,
         "**Vivian · команды** ✨\n\
-        **Основное:** `/about`, `/help`, `/ping`, `/birthday`.\n\
+        **Основное:** `/about`, `/help`, `/ping`, `/birthday`, `/card [цвет]`. Цвет карточки можно задать как HEX, название или RGB; без цвета выберется градиент.\n\
         **ИИ:** `/ask`, `/ai`, `/forget`.\n\
         **Музыка:** `/play`, `/search`, `/queue`, `/nowplaying`, `/skip`, `/pause`, `/resume`, `/stop`, `/volume`, `/loop`, `/shuffle`, `/seek`, `/filter`, `/remove`, `/clear`, `/join`, `/leave`, плейлисты.\n\
         **Профиль и игры:** `/balance`, `/daily`, `/work`, `/pay`, `/leaderboard`, `/profile`, `/rank`, `/inventory`, `/status`, друзья, пары и игры.\n\

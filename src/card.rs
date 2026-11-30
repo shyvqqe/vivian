@@ -44,7 +44,7 @@ impl CardBackground {
         };
 
         let normalized = value.to_lowercase();
-        let rgb = match normalized.as_str() {
+        let rgb: Option<[u8; 3]> = match normalized.as_str() {
             "black" | "чёрный" | "черный" => Some([25, 27, 31]),
             "white" | "белый" => Some([245, 245, 245]),
             "red" | "красный" => Some([235, 64, 72]),
@@ -130,6 +130,12 @@ impl From<[u8; 3]> for CardBackground {
             start: color,
             end: color,
         }
+    }
+}
+
+impl From<([u8; 3], [u8; 3])> for CardBackground {
+    fn from((start, end): ([u8; 3], [u8; 3])) -> Self {
+        Self { start, end }
     }
 }
 
@@ -266,7 +272,7 @@ pub fn render(
     for (index, (label, value)) in cards.iter().enumerate() {
         let x = 390 + index as i32 * 185;
         fill_rounded_rect(&mut image, x, 211, 175, 112, 12, Rgba([44, 46, 52, 255]));
-        fill_circle(&mut image, x + 17, 230, 3, Rgba([153, 231, 100, 255]));
+        fill_circle(&mut image, x + 17, 230, 3.0, Rgba([153, 231, 100, 255]));
         draw_text(
             &mut image,
             label,
@@ -305,7 +311,7 @@ fn decode_avatar(bytes: &[u8]) -> Option<DynamicImage> {
 
 fn fallback_avatar(name: &str) -> DynamicImage {
     let mut avatar = RgbaImage::from_pixel(160, 160, Rgba([34, 37, 44, 255]));
-    fill_circle(&mut avatar, 80, 80, 78, Rgba([34, 37, 44, 255]));
+    fill_circle(&mut avatar, 80, 80, 78.0, Rgba([34, 37, 44, 255]));
     let initials = name
         .split_whitespace()
         .filter_map(|word| word.chars().next())

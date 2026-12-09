@@ -6,6 +6,7 @@ mod card;
 mod commands;
 mod config;
 mod music;
+mod modules; // <-- Подключение папки modules (где лежит fileguard)
 mod permissions;
 mod rooms;
 mod storage;
@@ -142,6 +143,15 @@ async fn event_handler(framework: FrameworkContext<'_>, event: &serenity::FullEv
             }
         }
         serenity::FullEvent::Message { new_message } => {
+            // --- FILEGUARD START ---
+            // Проверка файлов перед остальной логикой
+            if !new_message.author.bot && !new_message.attachments.is_empty() {
+                if let Err(error) = crate::modules::fileguard::handle_message_attachments(ctx, new_message).await {
+                    tracing::error!(error = %error, "FileGuard processing failed");
+                }
+            }
+            // --- FILEGUARD END ---
+
             if new_message.author.bot {
                 return Ok(());
             }

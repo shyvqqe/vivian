@@ -6,7 +6,7 @@ mod card;
 mod commands;
 mod config;
 mod music;
-mod modules; // <-- Подключение папки modules (где лежит fileguard)
+mod modules;
 mod permissions;
 mod rooms;
 mod storage;

@@ -1,4 +1,5 @@
-use serenity::all::{Context, Message, ChannelId};
+use serenity::all::{ChannelId, Context, Message, MessageId};
+use serenity::builder::{CreateAllowedMentions, CreateMessage};
 use sha2::{Sha256, Digest};
 use reqwest::Client;
 use serde::Deserialize;
@@ -102,7 +103,7 @@ pub async fn handle_message_attachments(ctx: &Context, msg: &Message) -> Result<
                     match resp.json::<VTResponse>().await {
                         Ok(vt_data) => {
                             if let Some(data) = vt_data.data {
-                                determine_action(data.attributes.last_analysis_stats, &attachment.filename)
+                                determine_action(data.attributes.last_analysis_stats)
                             } else {
                                 GuardAction::Warn("Странный ответ от VirusTotal".to_string())
                             }
@@ -136,7 +137,7 @@ pub async fn handle_message_attachments(ctx: &Context, msg: &Message) -> Result<
     Ok(())
 }
 
-fn determine_action(stats: VTStats, filename: &str) -> GuardAction {
+fn determine_action(stats: VTStats) -> GuardAction {
     let total = stats.malicious + stats.suspicious + stats.harmless + stats.undetected;
     if total == 0 {
         return GuardAction::Allow;
@@ -162,18 +163,23 @@ fn determine_action(stats: VTStats, filename: &str) -> GuardAction {
 async fn execute_action(
     ctx: &Context,
     channel_id: ChannelId,
-    message_id: u64,
+    message_id: MessageId,
     action: GuardAction,
     filename: &str,
 ) -> Result<(), String> {
     match action {
         GuardAction::Allow => Ok(()),
         GuardAction::Warn(reason) => {
-            channel_id.send_message(&ctx.http, |m| {
-                m.content(format!("🛡️ **Vivian FileGuard**\nФайл: `{}`\nСтатус: Подозрительный\n\n{}", filename, reason))
-                 .reference_message(message_id)
-                 .mention_replied_user(true)
-            }).await.map_err(|e| e.to_string())?;
+            channel_id.send_message(
+                &ctx.http,
+                CreateMessage::new()
+                    .content(format!(
+                        "🛡️ **Vivian FileGuard**\nФайл: `{}`\nСтатус: Подозрительный\n\n{}",
+                        filename, reason
+                    ))
+                    .reference_message((channel_id, message_id))
+                    .allowed_mentions(CreateAllowedMentions::new().replied_user(true)),
+            ).await.map_err(|e| e.to_string())?;
             Ok(())
         }
         GuardAction::DeleteAndNotify(reason) => {
@@ -181,12 +187,13 @@ async fn execute_action(
                 return Err(format!("Не удалось удалить сообщение: {}", e));
             }
 
-            channel_id.send_message(&ctx.http, |m| {
-                m.content(format!(
+            channel_id.send_message(
+                &ctx.http,
+                CreateMessage::new().content(format!(
                     "🚫 **Vivian FileGuard**\nФайл `{}` был удален.\nПричина: Подтвержденная угроза\n\n{}", 
                     filename, reason
-                ))
-            }).await.map_err(|e| e.to_string())?;
+                )),
+            ).await.map_err(|e| e.to_string())?;
             
             Ok(())
         }

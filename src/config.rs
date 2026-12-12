@@ -20,13 +20,29 @@ impl Config {
         let discord_guild_id = env::var("DISCORD_GUILD_ID")
             .ok()
             .and_then(|value| value.trim().parse().ok());
-        let database_url =
+        let mut database_url =
             env::var("DATABASE_URL").unwrap_or_else(|_| "sqlite://data/vivian.db".into());
-        if let Some(path) = database_url.strip_prefix("sqlite://") {
-            if let Some(parent) = PathBuf::from(path).parent() {
+        if let Some(database_path) = database_url
+            .strip_prefix("sqlite://")
+            .map(PathBuf::from)
+        {
+            if let Some(parent) = database_path.parent() {
                 if !parent.as_os_str().is_empty() {
-                    std::fs::create_dir_all(parent)
-                        .context("could not create database directory")?;
+                    if let Err(error) = std::fs::create_dir_all(parent) {
+                        if env::var_os("RENDER").is_some()
+                            && error.kind() == std::io::ErrorKind::PermissionDenied
+                        {
+                            let fallback = "sqlite:///tmp/vivian.db";
+                            tracing::warn!(
+                                configured_database_url = %database_url,
+                                fallback = %fallback,
+                                "SQLite directory is not writable on Render; using temporary database"
+                            );
+                            database_url = fallback.into();
+                        } else {
+                            return Err(error).context("could not create database directory");
+                        }
+                    }
                 }
             }
         }

@@ -584,10 +584,10 @@ pub async fn slowmode(
 }
 
 async fn set_channel_lock(ctx: Context<'_>, lock: bool) -> Result<()> {
-    if !require_permission(ctx, serenity::Permissions::MANAGE_CHANNELS).await? {
+    if !require_permission(ctx, serenity::Permissions::MANAGE_ROLES).await? {
         return Ok(());
     }
-    if !require_bot_permission(ctx, serenity::Permissions::MANAGE_CHANNELS).await? {
+    if !require_bot_permission(ctx, serenity::Permissions::MANAGE_ROLES).await? {
         return Ok(());
     }
     let guild = guild(ctx)?;

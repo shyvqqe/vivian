@@ -103,7 +103,8 @@ pub fn bot_requirement_for_command(command: &str) -> Option<&'static str> {
         "kick" => Some("Kick Members (Исключать участников)"),
         "ban" | "unban" => Some("Ban Members (Блокировать участников)"),
         "clear" => Some("Manage Messages (Управлять сообщениями)"),
-        "slowmode" | "lock" | "unlock" => Some("Manage Channels (Управлять каналами)"),
+        "slowmode" => Some("Manage Channels (Управлять каналами)"),
+        "lock" | "unlock" => Some("Manage Roles (Управлять ролями)"),
         "room_create" | "room_setup" => {
             Some("Manage Channels и Manage Roles (Управлять каналами и ролями)")
         }
